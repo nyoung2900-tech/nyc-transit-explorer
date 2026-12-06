@@ -5,6 +5,7 @@ import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DATA_FILE = ROOT / "public" / "data" / "subway-stations.geojson"
@@ -67,21 +68,23 @@ class APIHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if self.path == "/healthz":
-            self.send_json(200, {"status": "healthy"})
-            return
+    path = urlsplit(self.path).path
 
-        if self.path == "/api/stations":
-            try:
-                self.send_json(200, load_station_options())
-            except Exception as error:
-                self.send_json(500, {"error": str(error)})
-            return
+    if path == "/healthz":
+        self.send_json(200, {"status": "healthy"})
+        return
 
-        self.send_json(404, {"error": "API endpoint not found"})
+    if path == "/api/stations":
+        try:
+            self.send_json(200, load_station_options())
+        except Exception as error:
+            self.send_json(500, {"error": str(error)})
+        return
+
+    self.send_json(404, {"error": "API endpoint not found"})
 
     def do_POST(self):
-        if self.path != "/api/calculate":
+        if urlsplit(self.path).path != "/api/calculate":
             self.send_json(404, {"error": "API endpoint not found"})
             return
 
