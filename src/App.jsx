@@ -127,7 +127,7 @@ function App() {
             fetch("/data/subway-stations.geojson"),
             fetch("/data/subway-routes.geojson"),
             fetch("/data/connectivity-stations.json"),
-            fetch("/api/stations"),
+            fetch(`${import.meta.env.VITE_API_URL || ""}/api/stations`),
           ]);
 
         if (
