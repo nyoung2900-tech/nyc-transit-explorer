@@ -1,5 +1,6 @@
 
 import json
+import os
 import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,7 +12,7 @@ SCRIPT = ROOT / "public" / "data" / "gtfs" / "public" / "calculate_connectivity.
 STATIONS_OUTPUT = ROOT / "public" / "data" / "connectivity-stations.json"
 
 FALLBACK_SECONDS = 180
-PORT = 8000
+PORT = int(os.environ.get("PORT", 8000))
 
 
 def load_station_options():
@@ -52,10 +53,24 @@ class APIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
         self.wfile.write(body)
 
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
     def do_GET(self):
+        if self.path == "/healthz":
+            self.send_json(200, {"status": "healthy"})
+            return
+
         if self.path == "/api/stations":
             try:
                 self.send_json(200, load_station_options())
@@ -92,7 +107,6 @@ class APIHandler(BaseHTTPRequestHandler):
                 self.send_json(400, {"error": "Please select a valid departure time."})
                 return
 
-            # The browser sends HH:MM; the routing script expects HH:MM:SS.
             departure_time = departure_time + ":00"
 
             command = [
@@ -145,5 +159,5 @@ class APIHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"NYC Subway Connectivity API running at http://localhost:{PORT}")
-    ThreadingHTTPServer(("127.0.0.1", PORT), APIHandler).serve_forever()
+    print(f"NYC Subway Connectivity API running on port {PORT}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", PORT), APIHandler).serve_forever()
