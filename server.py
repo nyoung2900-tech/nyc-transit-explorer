@@ -67,21 +67,23 @@ class APIHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
+    
     def do_GET(self):
-    path = urlsplit(self.path).path
+        path = urlsplit(self.path).path
 
-    if path == "/healthz":
-        self.send_json(200, {"status": "healthy"})
-        return
+        if path == "/healthz":
+            self.send_json(200, {"status": "healthy"})
+            return
 
-    if path == "/api/stations":
-        try:
-            self.send_json(200, load_station_options())
-        except Exception as error:
-            self.send_json(500, {"error": str(error)})
-        return
+        if path == "/api/stations":
+            try:
+                self.send_json(200, load_station_options())
+            except Exception as error:
+                self.send_json(500, {"error": str(error)})
+            return
 
-    self.send_json(404, {"error": "API endpoint not found"})
+        self.send_json(404, {"error": "API endpoint not found"})
+
 
     def do_POST(self):
         if urlsplit(self.path).path != "/api/calculate":
