@@ -269,7 +269,7 @@ function App() {
     setCalculationMessage("Calculating new subway journeys...");
 
     try {
-      const response = await fetch("/api/calculate", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/calculate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
