@@ -602,7 +602,7 @@ function App() {
 
                     {subwayData && (
                       <GeoJSON
-                        key={`${connectivityData.origin_gtfs_id}-${connectivityData.date}-${connectivityData.departure_time}`}
+                        key={JSON.stringify(connectivityData)}
                         data={{
                           ...subwayData,
                           features: uniqueStations,
